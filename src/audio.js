@@ -23,7 +23,7 @@ export class Audio {
   sched() {
     const C = this.c; if (C.state !== 'running') { this.next = C.currentTime + 0.1; return; } if (this.next < C.currentTime - 0.5) this.next = C.currentTime + 0.05; const S16 = 60 / 88 / 4;
     while (this.next < C.currentTime + 0.22) {
-      const t = this.next, s = this.step, bar = (s / 16) | 0, k = s % 16, sc = SCALES[this.mode], ch = CH[this.mode][((bar / 2) | 0) % 4], h = this.heat, M = this.mu;
+      const t = this.next, ky = this.key || 0, s = this.step, bar = (s / 16) | 0, k = s % 16, sc = SCALES[this.mode].map((q) => q + ky), ch = CH[this.mode][((bar / 2) | 0) % 4].map((q) => q + ky), h = this.heat, M = this.mu;
       if (s % 32 === 0) { for (let i = 1; i < 4; i++) for (const d of [-7, 6]) this.tone(N(ch[i]), t, 6.2, 0.028, { type: 'sawtooth', cut: 620 + 500 * h, a: 1.6, out: M, wet: 0.7, det: d }); this.tone(N(ch[0]), t, 6, 0.13, { a: 0.5, out: M }); }
       // kalimba phrase: sparse walk over the scale
       const pr = [0.75, 0, 0.12, 0.35, 0, 0.12, 0.5, 0.1, 0.5, 0, 0.15, 0.4, 0.1, 0.1, 0.4, 0.15][k] * (0.62 + 0.38 * h); if (Math.random() < pr) { this.w = Math.max(0, Math.min(sc.length - 1, (this.w ?? 4) + ((Math.random() * 5) | 0) - 2)); const f = N(sc[this.w] + 12), g = 0.055 + 0.03 * Math.random(); this.tone(f, t, 1.5, g, { out: M, wet: 0.8 }); this.tone(f * 3.01, t, 0.28, g * 0.28, { out: M, wet: 0.5 }); }
@@ -36,7 +36,7 @@ export class Audio {
     }
   }
   play(n, v) {
-    if (!this.on || this.c.state !== 'running') return; const t = this.c.currentTime, gap = { hit: 0.045, kill: 0.05, gem: 0.035, burst: 0.06, storm: 0.09, moon: 0.08, crane: 0.12, ember: 0.07, petal: 0.1, step: 0.2, warn: 0.15 }[n] || 0.02; if (t - (this.last[n] || 0) < gap) return; this.last[n] = t; const r = 0.94 + Math.random() * 0.12, T = (f, d, g, o) => this.tone(f, t, d, g, o);
+    if (!this.on || this.c.state !== 'running') return; const t = this.c.currentTime, gap = { hit: 0.045, kill: 0.05, gem: 0.035, burst: 0.06, storm: 0.09, moon: 0.08, crane: 0.12, ember: 0.07, petal: 0.1, step: 0.2, warn: 0.15, clang: 0.09, wail: 0.5, shatter: 0.07 }[n] || 0.02; if (t - (this.last[n] || 0) < gap) return; this.last[n] = t; const r = 0.94 + Math.random() * 0.12, T = (f, d, g, o) => this.tone(f, t, d, g, o);
     switch (n) {
       case 'hit': this.noise(t, 0.05, 0.07, 2300 * r, 900); break;
       case 'kill': T(260 * r, 0.16, 0.09, { type: 'triangle', to: 80 }); this.noise(t, 0.16, 0.06, 900 * r, 300); break;
@@ -61,6 +61,11 @@ export class Audio {
       case 'pickup': [69, 74, 81].forEach((m, i) => this.tone(N(m), t + i * 0.05, 0.6, 0.07, { wet: 0.5 })); break;
       case 'death': T(220, 2.4, 0.2, { type: 'triangle', to: 38, wet: 0.8 }); this.noise(t, 1.8, 0.14, 900, 110, { wet: 0.6 }); break;
       case 'dawn': [50, 57, 62, 66, 69, 74, 78, 81].forEach((m, i) => this.tone(N(m), t + i * 0.16, 5, 0.075, { a: 0.1, wet: 0.9 })); break;
+      case 'clang': T(1900 * r, 0.12, 0.03, { type: 'triangle' }); T(2730 * r, 0.09, 0.02); break;
+      case 'shatter': this.noise(t, 0.22, 0.13, 5200 * r, 1700, { q: 1.5 }); T(N(98) * r, 0.25, 0.03, { wet: 0.6 }); break;
+      case 'wail': T(N(69), 1.1, 0.05, { to: N(63), a: 0.2, wet: 0.9 }); T(N(72), 1.1, 0.04, { to: N(65), a: 0.25, wet: 0.9 }); break;
+      case 'omen': [69, 76, 81, 88].forEach((m, i) => this.tone(N(m), t + i * 0.11, 1.8, 0.06, { wet: 0.9 })); break;
+      case 'omenbad': [50, 56, 62].forEach((m, i) => this.tone(N(m), t + i * 0.14, 1.6, 0.07, { type: 'sawtooth', cut: 900, wet: 0.8 })); T(70, 1.2, 0.25, { to: 40 }); break;
       case 'ui': T(N(81), 0.09, 0.035, { wet: 0.3 }); break;
       case 'pick': T(N(69), 0.35, 0.07, { wet: 0.5 }); T(N(76), 0.45, 0.06, { wet: 0.5 }); break;
     }

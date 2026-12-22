@@ -62,18 +62,34 @@ export const FOES = {
   jelly: { hp: 38, sp: 1.25, dmg: 9, xp: 3, r: 0.5, y: 1.35, step: 2.6, tint: [1, 1, 1], col: [0.8, 0.55, 1.3], fly: 1, shoot: 1 },
   crab: { hp: 120, sp: 1.05, dmg: 14, xp: 5, r: 0.95, step: 6.5, tint: [1, 1, 1], col: [1.1, 0.6, 0.3], heavy: 0.25, s: 0.86 },
   heron: { hp: 72, sp: 1.9, dmg: 15, xp: 5, r: 0.55, step: 5, tint: [1, 1, 1], col: [1.2, 0.35, 0.25], dash: 1, heavy: 0.6 },
-  angler: { hp: 2100, sp: 1.7, dmg: 22, xp: 60, r: 1.5, step: 3.2, tint: [1, 1, 1], col: [0.4, 1.2, 1], boss: 'Old Lure', heavy: 0.03, s: 1.15 },
-  stag: { hp: 9000, sp: 1.8, dmg: 28, xp: 200, r: 1.5, step: 3.6, tint: [1, 1, 1], col: [1.3, 0.6, 0.2], boss: 'The Hollow Stag', heavy: 0.02, s: 1.35 },
+  eel: { hp: 30, sp: 2.9, dmg: 9, xp: 2, r: 0.42, step: 8, col: [0.3, 0.9, 1.2], weave: 1 },
+  bloat: { hp: 48, sp: 1.2, dmg: 10, xp: 3, r: 0.6, step: 4.5, col: [1.3, 0.75, 0.25], burst: 1 },
+  mourner: { hp: 80, sp: 1.25, dmg: 11, xp: 5, r: 0.5, y: 0.1, step: 2.4, col: [0.8, 0.6, 1.3], fly: 1, wail: 1 },
+  brood: { hp: 130, sp: 0.95, dmg: 13, xp: 4, r: 0.9, step: 4, col: [0.5, 1.2, 0.7], heavy: 0.3, brood: 4, s: 0.95 },
+  kasa: { hp: 20, sp: 2.1, dmg: 8, xp: 1, r: 0.45, step: 6, col: [1.3, 0.4, 0.3], hop: 1 },
+  chochin: { hp: 40, sp: 1.5, dmg: 9, xp: 3, r: 0.5, y: 1.35, step: 3, col: [1.4, 0.7, 0.2], fly: 1, shoot: 3, sc: [1.6, 0.6, 0.15] },
+  hound: { hp: 32, sp: 3.0, dmg: 10, xp: 2, r: 0.5, step: 10, col: [0.6, 1, 1.4], dash: 1, dsp: 10 },
+  rime: { hp: 125, sp: 1.15, dmg: 15, xp: 5, r: 0.65, step: 4.5, col: [0.6, 1, 1.4], heavy: 0.2, armor: 1 },
+  sala: { hp: 34, sp: 2.2, dmg: 9, xp: 2, r: 0.5, step: 8, col: [1.6, 0.6, 0.15], trail: 1 },
+  spore: { hp: 15, sp: 2.0, dmg: 7, xp: 1, r: 0.36, step: 9, col: [0.35, 1.3, 1], cloud: 0.16, s: 1.1 },
+  mantis: { hp: 85, sp: 2.4, dmg: 17, xp: 5, r: 0.55, step: 8, col: [1.4, 0.6, 0.95], dash: 1, dsp: 13.5, stalk: 1, heavy: 0.6 },
+  carp: { hp: 26, sp: 4.1, dmg: 0, xp: 0, r: 0.7, step: 9, col: [1.8, 1.2, 0.3], flee: 1, hits: 1, heavy: 0, s: 2.3 },
+  angler: { sp: 1.7, dmg: 22, xp: 60, r: 1.5, step: 3.2, col: [0.4, 1.2, 1], boss: 1, heavy: 0.03, s: 1.15, acts: ['charge', 'charge', 'spit'] },
+  stag: { sp: 1.8, dmg: 26, xp: 200, r: 1.5, step: 3.6, col: [1.3, 0.6, 0.2], boss: 1, heavy: 0.02, s: 1.35, acts: ['charge', 'ring', 'ring', 'call'] },
+  oni: { sp: 1.6, dmg: 28, xp: 200, r: 1.5, step: 3.2, col: [1.5, 0.45, 0.2], boss: 1, heavy: 0.02, s: 1.1, acts: ['slam', 'slam', 'charge', 'ring'] },
+  mammoth: { sp: 1.5, dmg: 28, xp: 200, r: 1.9, step: 2.8, col: [0.6, 1, 1.4], boss: 1, heavy: 0.01, s: 1.05, acts: ['charge', 'rain', 'rain', 'ring'] },
+  kiln: { sp: 1.1, dmg: 26, xp: 200, r: 2.0, step: 2.6, col: [1.6, 0.6, 0.15], boss: 1, heavy: 0.01, s: 1.0, acts: ['rain', 'spit', 'ring', 'rain'] },
+  morel: { sp: 1.35, dmg: 24, xp: 200, r: 1.5, step: 2.6, col: [0.6, 1.2, 1.1], boss: 1, heavy: 0.02, s: 1.1, acts: ['spiral', 'rain', 'call', 'spiral'] },
 };
 // per minute: keep at least `min` alive, add one every `gap`
 export const WAVES = [
-  { f: ['tad'], min: 20, gap: 0.6 }, { f: ['tad', 'tad', 'drowned'], min: 40, gap: 0.42 }, { f: ['drowned', 'drowned', 'tad'], min: 58, gap: 0.34, swarm: 15 },
-  { f: ['drowned', 'tad', 'drowned', 'crab'], min: 70, gap: 0.32 }, { f: ['drowned', 'jelly', 'tad', 'drowned'], min: 95, gap: 0.26, swarm: 13 }, { f: ['drowned', 'jelly', 'heron', 'tad', 'tad'], min: 95, gap: 0.26 },
-  { f: ['heron', 'drowned', 'drowned', 'tad', 'jelly'], min: 150, gap: 0.17, swarm: 11 }, { f: ['crab', 'drowned', 'heron', 'drowned', 'tad'], min: 190, gap: 0.14, swarm: 12 },
-  { f: ['jelly', 'drowned', 'crab', 'heron', 'drowned', 'tad'], min: 240, gap: 0.11, swarm: 8 }, { f: ['drowned', 'heron', 'tad', 'jelly', 'crab', 'drowned'], min: 260, gap: 0.1, swarm: 8 },
+  { min: 20, gap: 0.6 }, { min: 40, gap: 0.42 }, { min: 58, gap: 0.34, swarm: 15 },
+  { min: 70, gap: 0.32 }, { min: 95, gap: 0.26, swarm: 13 }, { min: 95, gap: 0.26 },
+  { min: 150, gap: 0.17, swarm: 11 }, { min: 190, gap: 0.14, swarm: 12 },
+  { min: 240, gap: 0.11, swarm: 8 }, { min: 260, gap: 0.1, swarm: 8 },
 ];
 export const ELITES = [75, 135, 195, 255, 345, 400, 450, 500, 545];
-export const BOSSES = [[300, 'angler'], [530, 'stag']];
-export const STAGES = [[0, 'Dusk', 'The lake wakes'], [120, 'Midnight', 'The deep looks up'], [360, 'The Red Hour', 'Do not follow the light'], [540, 'Last Dark', 'Hold until dawn']];
+export const BOSSES = [{ t: 300, hp: 2100 }, { t: 530, hp: 9000 }];
+export const STAGES = [0, 120, 360, 540]; // titles come from the map
 export const hpScale = (t) => 1 + (t / 60) * 0.26 + (t / 60) ** 2 * 0.055;
 export const xpNeed = (l) => Math.round(l < 20 ? 4 + (l - 1) * 6 : 118 + (l - 20) * 17);

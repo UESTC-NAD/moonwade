@@ -2,6 +2,8 @@
 import * as THREE from 'three';
 import { U, COMMON, SKY, NOISE, RIP, SHR } from './glsl.js';
 import * as M from './models.js';
+import * as N2 from './models2.js';
+import { MAPS } from './maps.js';
 
 // ------------------------------------------------------------------ lit instanced material
 const VERT = (prop) => /* glsl */ `
@@ -36,6 +38,7 @@ void main(){
  float e=0.; if(vDis>0.){float q=vn3(vO*5.+3.)*.7+vn3(vO*14.)*.3; if(q<vDis)discard; e=smoothstep(vDis+.16,vDis,q);}`}
  if(dot(N,V)<0.)N=-N;
  vec3 a=vCol.rgb*vTint*(.62+.76*g); float wet=smoothstep(.42,.02,vW.y); a*=1.-.55*wet;
+ ${prop?'a=mix(a,uDust.rgb,uDust.a*smoothstep(.30,.78,N.y+.28*(g-.5)));':''}
  vec3 c=lit(vW,N,V,a,vAO,uGloss*(.5+g)+wet*.5);
  c+=vCol.rgb*vCol.a*vTint;
  ${prop ? '' : `{float nv=1.-max(dot(N,V),0.); c=c*(1.+1.3*vFlash)+vec3(1.,.86,.62)*vFlash*(.10+.95*nv*nv);} c+=uEdge*e*2.6*step(.001,vDis);`}
@@ -65,15 +68,9 @@ export class Batch {
 
 // ------------------------------------------------------------------ palettes: dusk -> midnight -> red hour -> dawn
 const H = (h) => { const c = new THREE.Color(h); return new THREE.Vector3(c.r, c.g, c.b); };
-const PAL = [
-  { t: 0, top: '#171a4a', mid: '#553a78', hor: '#d98270', moon: '#ffe3bd', up: '#565492', dn: '#1d1a38', fog: '#54406e', deep: '#0c1233', stars: 0.55, aur: 0, mi: 0.95, exp: 1.05, sun: 0 },
-  { t: 0.24, top: '#040b22', mid: '#0d2f50', hor: '#2f7486', moon: '#d6ecff', up: '#335a8a', dn: '#0a1826', fog: '#123a50', deep: '#03121f', stars: 1.1, aur: 1, mi: 1.0, exp: 1.08, sun: 0 },
-  { t: 0.54, top: '#050a26', mid: '#122a58', hor: '#3a6a92', moon: '#d6e4ff', up: '#3a5692', dn: '#0c1428', fog: '#1a3358', deep: '#050f22', stars: 1.1, aur: 0.8, mi: 1.0, exp: 1.08, sun: 0 },
-  { t: 0.62, top: '#13040f', mid: '#480f28', hor: '#c43c2e', moon: '#ff9468', up: '#74344a', dn: '#1c0a14', fog: '#4c1826', deep: '#13060f', stars: 0.6, aur: 0, mi: 1.0, exp: 1.1, sun: 0 },
-  { t: 0.82, top: '#13061a', mid: '#4a1838', hor: '#c8483a', moon: '#ff9c74', up: '#703a58', dn: '#1c0c1a', fog: '#4a1c34', deep: '#120716', stars: 0.6, aur: 0, mi: 1.0, exp: 1.1, sun: 0 },
-  { t: 0.93, top: '#1a2c5e', mid: '#5a5c98', hor: '#f0a088', moon: '#fff0dc', up: '#6a74aa', dn: '#1e2440', fog: '#66648e', deep: '#0e1d3e', stars: 0.35, aur: 0, mi: 1.0, exp: 1.05, sun: 0.1 },
-  { t: 1, top: '#4f86c4', mid: '#f0b48c', hor: '#ffe0a0', moon: '#fff2cc', up: '#c8aca0', dn: '#5a4a4c', fog: '#e8b088', deep: '#2a5470', stars: 0, aur: 0, mi: 1.7, exp: 1.0, sun: 1 },
-].map((p) => ({ ...p, ...Object.fromEntries(['top', 'mid', 'hor', 'moon', 'up', 'dn', 'fog', 'deep'].map((k) => [k, H(p[k])])) }));
+const PK = ['top', 'mid', 'hor', 'moon', 'up', 'dn', 'fog', 'deep'];
+const toPal = (rows) => rows.map((q) => { const p = { t: q[0], stars: q[9], aur: q[10], mi: q[11], exp: q[12], sun: q[13] }; PK.forEach((k, i) => (p[k] = H(q[i + 1]))); return p; });
+let PAL = toPal(MAPS[0].pal);
 export const grade = { exp: 1, tint: new THREE.Vector3(1, 1, 1) };
 export function setPalette(t) {
   let i = 0; while (i < PAL.length - 2 && PAL[i + 1].t < t) i++;
@@ -142,7 +139,7 @@ export class World {
       vec2 q=p*.55+vec2(uTime*.16,uTime*.10);vec2 k=vec2(.12,0.);
       float n0=fbm(q);vec2 wv=vec2(fbm(q+k.xy)-n0,fbm(q+k.yx)-n0)*.17;
       vec2 q2=p*2.6-vec2(uTime*.35,uTime*.12);float m0=vn(q2);wv+=vec2(vn(q2+k.xy)-m0,vn(q2+k.yx)-m0)*.042;
-      vec3 N=normalize(vec3(-(g.x+wv.x*far),1.,-(g.y+wv.y*far)));
+      float ice=step(.5,uSurf)*step(uSurf,1.5);g*=1.-.8*ice;wv*=1.-.75*ice;vec3 N=normalize(vec3(-(g.x+wv.x*far),1.,-(g.y+wv.y*far)));
       vec3 R=reflect(-V,N);R.y=abs(R.y);
       vec3 sk=sky(R,uMoonK);
       vec2 su=gl_FragCoord.xy/uRes;vec2 of=N.xz*vec2(.55,-.55)*min(14./dist,1.)*.55;
@@ -163,11 +160,21 @@ export class World {
       c+=(uMoonCol*.10+uLampCol*la*sh*.5)*clamp(h*1.5,-.2,1.2);
       // duckweed drifting in rafts
       vec2 dw=p+N.xz*.35;float raft=smoothstep(.50,.72,fbm(dw*.15+31.)+.16*(fbm(dw*1.1)-.5));
-      if(raft>.01&&dist<75.){vec3 dn=vec3(0.);float dk=0.;vec3 al=vec3(0.);
+      if(uSurf>2.5&&uSurf<3.5)raft=max(raft,.16+.5*smoothstep(.4,.7,fbm(dw*.3+2.)));
+      if(raft>.01&&dist<75.&&(uSurf<.5||uSurf>2.5)){vec3 dn=vec3(0.);float dk=0.;vec3 al=vec3(0.);
        for(int L=0;L<3;L++){float fl=float(L);float sc=4.6+fl*2.9;vec2 cc=mat2(cos(fl*1.1+.4),sin(fl*1.1+.4),-sin(fl*1.1+.4),cos(fl*1.1+.4))*dw*sc+fl*17.3;
         vec2 id=floor(cc);vec2 o=h22(id);vec2 lp=fract(cc)-.22-.56*o;float an=atan(lp.y,lp.x)+o.x*6.28;float s=length(lp)*(1.+.16*cos(an*3.));float rad=.10+.12*h21(id+3.);
         float m=smoothstep(rad,rad-.05,s)*step(h21(id+7.+fl),raft*(.95-.18*fl));vec3 cL=mix(vec3(.035,.10,.035),vec3(.17,.29,.08),h21(id+11.))*(.75+.5*smoothstep(rad,0.,s));al=mix(al,cL,m);dk=max(dk,m);}
+       if(uSurf>2.5&&uSurf<3.5)al=mix(vec3(.62,.20,.32),vec3(1.,.66,.74),clamp(al.g*3.4,0.,1.));if(uSurf>3.5)al*=vec3(.7,.9,1.3);
        vec3 dc=al*(uAmbUp*.9+uMoonCol*uMoonI*.6)+al*uLampCol*la*sh*2.6;c=mix(c,dc,dk*.94);}
+      if(ice>.5){vec2 w=p+vec2(vn(p*1.3),vn(p*1.3+9.))*.9;float c1=abs(vn(w*.34)-.5),c2=abs(vn(w*.9+20.)-.5);float cr=smoothstep(.016,.0,c1)+.55*smoothstep(.022,.0,c2)*step(.45,vn(p*.2+3.));
+       vec3 li=uAmbUp*.75+uMoonCol*uMoonI*.42+uLampCol*la*sh*1.9;for(int i=0;i<12;i++){float rr=uLP[i].w;float d=length(uLP[i].xyz-vW);if(d<rr){float f=1.-d/rr;li+=uLC[i]*f*f*.8;}}
+       c=mix(c,c*.55+vec3(.16,.34,.46)*li,.62);c+=li*vec3(.5,.72,.85)*cr*.42;float bb=smoothstep(.72,.9,vn(p*3.1))*smoothstep(.5,.7,vn(p*.5+7.));c+=li*bb*.12;
+       float sn=smoothstep(.47,.66,fbm(p*.13+9.)+.13*(fbm(p*1.4)-.5));float gr=vn(p*9.)*.5+vn(p*23.)*.5;c=mix(c,li*vec3(.74,.82,.93)*(.78+.3*gr),sn*.93);c+=li*step(.985,h21(floor(p*26.)))*sn*.7;}
+      if(uSurf>1.5&&uSurf<2.5){float a=fbm(p*.40+vec2(uTime*.006,0.));float v=abs(a-.5);float zone=smoothstep(.42,.62,fbm(p*.12+4.));float pu=.72+.28*sin(uTime*1.1+p.x*.6+p.y*.4);
+       float cr=smoothstep(.40,.55,fbm(p*.9+7.))*zone;c=mix(c,vec3(.035,.026,.030)*(1.+7.*la*sh)+uAmbUp*.03,cr*.82);
+       float hot=smoothstep(.030,.004,v)*zone;float halo=smoothstep(.13,.0,v)*zone;c+=vec3(3.2,.62,.07)*hot*pu+vec3(.62,.10,.01)*halo*halo*pu;}
+      if(uSurf>3.5){float gl=pow(clamp(abs(h)*2.6,0.,1.),1.35);c+=mix(vec3(.04,.75,.62),vec3(.30,.35,1.1),vn(p*.4))*gl*1.15;vec2 q=p*3.2+N.xz*.6;vec2 id=floor(q);float s=h21(id);c+=vec3(.1,1.,.8)*smoothstep(.10,.0,length(fract(q)-.2-.6*h22(id)))*step(.8,s)*(.35+.65*sin(uTime*(1.+s*2.)+s*60.))*.55*far;}
       float d2=length(vW-uPlayer);float ff=1.-exp(-pow(dist*uFogD,2.2));
       c=mix(c,uFogCol,clamp(ff,0.,1.)*.92);
       gl_FragColor=vec4(c,1.);}` });
@@ -187,29 +194,52 @@ export class World {
     }
   }
   // ---- endless scenery, streamed by cell
-  scenery() {
-    const B = (g, n, o = {}) => new Batch(this.scene, g, litMat({ prop: true, gloss: 0.12, ...o }), n);
-    this.pr = { reeds: B(M.reeds(), 520), lilies: B(M.lilies(), 260, { gloss: 0.5 }), lotus: B(M.lotus(), 200), islet: B(M.islet(), 110), t0: B(M.tree(1), 60), t1: B(M.tree(2), 60), t2: B(M.tree(5), 60), arch: B(M.arch(), 30), pillar: B(M.pillar(), 80), grave: B(M.grave(), 90), hand: B(M.hand(), 16), boat: B(M.boat(), 30) };
-    this.colliders = []; this.cell = null; this.clear = 0;
+  scenery() { this.pr = {}; this.colliders = []; this.cell = null; this.map = MAPS[0]; this.setMap(MAPS[0]); }
+  setMap(m) {
+    const B = (k, f, n, o = {}) => (this.pr[k] ||= new Batch(this.scene, f(), litMat({ prop: true, gloss: 0.12, ...o }), n)), id = m.id; for (const k in this.pr) { this.pr[k].begin(); this.pr[k].end(); }
+    this.map = m; this.cell = null; PAL = toPal(m.pal); U.uSurf.value = m.surf; U.uDust.value.set(...(m.dust || [0, 0, 0, 0]));
+    B('reeds', M.reeds, 520); if (id !== 'cinder' && id !== 'frost') { B('lilies', M.lilies, 260, { gloss: 0.5 }); B('lotus', M.lotus, 200); }
+    if (id === 'lake' || id === 'cinder') for (const [k, n] of [['t0', 1], ['t1', 2], ['t2', 5]]) B(k, () => M.tree(n), 60);
+    if (id === 'lake') { B('islet', M.islet, 110); B('arch', M.arch, 30); B('pillar', M.pillar, 80); }
+    if (id === 'lake' || id === 'frost') { B('grave', M.grave, 90); B('hand', M.hand, 16); B('boat', M.boat, 30); }
+    if (id === 'court') { for (const i of [0, 1, 2]) B('sak' + i, () => N2.sakura(i + 1), 60); B('torii', N2.torii, 40); B('pagoda', N2.pagoda, 60); B('bridge', N2.bridge, 30); B('kitsune', N2.kitsune, 60); B('islet', M.islet, 110); }
+    if (id === 'frost') { for (const i of [0, 1, 2]) B('pine' + i, () => N2.pine(i + 1), 90); B('spire', N2.iceSpire, 90, { gloss: 1 }); B('wreck', N2.wreck, 24); }
+    if (id === 'cinder') { for (const i of [0, 1]) B('bas' + i, () => N2.basalt(i), 90, { gloss: 0.3 }); B('vent', N2.vent, 50); B('ribs', N2.ribs, 30); }
+    if (id === 'mire') { for (const i of [0, 1, 2]) B('cap' + i, () => N2.bigcap(i), 70, { gloss: 0.6 }); B('glow', N2.glowcaps, 260, { gloss: 0.5 }); B('fern', N2.ferns, 260); B('root', N2.root, 40); }
   }
   stream(px, pz, wide) {
     const CS = 7, cx = Math.floor(px / CS), cz = Math.floor(pz / CS), key = cx + ',' + cz + wide; if (key === this.cell) return; this.cell = key;
-    for (const k in this.pr) this.pr[k].begin(); this.colliders.length = 0;
-    const hash = (x, z, s) => { let h = Math.imul(x, 374761393) ^ Math.imul(z, 668265263) ^ Math.imul(s, 2147483629); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
+    for (const k in this.pr) this.pr[k].begin(); this.colliders.length = 0; const id = this.map.id, salt = MAPS.indexOf(this.map) * 1000;
+    const hash = (x, z, s) => { s += salt; let h = Math.imul(x, 374761393) ^ Math.imul(z, 668265263) ^ Math.imul(s, 2147483629); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
     const smooth = (x, z, s) => { const i = Math.floor(x), j = Math.floor(z), f = x - i, g = z - j, a = f * f * (3 - 2 * f), b = g * g * (3 - 2 * g); return (hash(i, j, s) * (1 - a) + hash(i + 1, j, s) * a) * (1 - b) + (hash(i, j + 1, s) * (1 - a) + hash(i + 1, j + 1, s) * a) * b; };
     const RX = wide ? 13 : 6, Z0 = wide ? -13 : -6, Z1 = wide ? 2 : 5, P = this.pr;
     for (let j = Z0; j <= Z1; j++) for (let i = -RX; i <= RX; i++) {
       const x = cx + i, z = cz + j, h = (s) => hash(x, z, s), X = (s) => (x + 0.12 + 0.76 * h(s)) * CS, Z = (s) => (z + 0.12 + 0.76 * h(s + 50)) * CS;
       const wood = smooth(x / 4.5, z / 4.5, 3), ruin = smooth(x / 5.5, z / 5.5, 8), open = Math.hypot(x + 0.5, z + 0.5) < 1.6, t = () => 0.86 + 0.28 * h(77);
-      const put = (b, s, sc, tilt = 0, tint = 1, col = 0) => { const a = X(s), c = Z(s); b.push(a, 0, c, sc, h(s + 9) * 6.28, tilt, h(s + 4), 1, tint, tint, tint, 1); if (col) this.colliders.push(a, c, col * sc); };
-      if (h(1) < 0.62) put(P.reeds, 10, 0.75 + 0.6 * h(11), 0, t()); if (h(2) < 0.3 + wood * 0.4) put(P.reeds, 12, 0.6 + 0.6 * h(13), 0, t());
-      if (h(3) < 0.4) { put(P.lilies, 14, 0.8 + 0.5 * h(15), 0, t()); if (h(4) < 0.7) { const a = X(14) + (h(16) - 0.5) * 1.8, c = Z(14) + (h(17) - 0.5) * 1.8; P.lotus.push(a, 0.03, c, 0.55 + 0.35 * h(18), h(19) * 6, 0, 0, 0.42, 1, 1, 1, 1); } }
+      const put = (b, s, sc, tilt = 0, tint = 1, col = 0, yaw = null) => { const a = X(s), c = Z(s); if (wide && b === this.pr.glow) tint *= 0.55; if (wide && c - pz > 0.8 && c - pz < 13.5 && Math.abs(a - px + 0.6) < 4.4) return; b.push(a, 0, c, sc, yaw ?? h(s + 9) * 6.28, tilt, h(s + 4), 1, tint, tint, tint, 1); if (col) this.colliders.push(a, c, col * sc); };
+      const reed = { lake: 0.62, court: 0.34, frost: 0.16, cinder: 0.2, mire: 0.2 }[id], lily = { lake: 0.4, court: 0.55, mire: 0.3 }[id] || 0;
+      if (h(1) < reed) put(P.reeds, 10, 0.75 + 0.6 * h(11), 0, t()); if (h(2) < reed * 0.5 + wood * reed * 0.65) put(P.reeds, 12, 0.6 + 0.6 * h(13), 0, t());
+      if (h(3) < lily) { put(P.lilies, 14, 0.8 + 0.5 * h(15), 0, t()); if (h(4) < 0.7) { const a = X(14) + (h(16) - 0.5) * 1.8, c = Z(14) + (h(17) - 0.5) * 1.8, m = id === 'mire'; P.lotus.push(a, 0.03, c, 0.55 + 0.35 * h(18), h(19) * 6, 0, 0, m ? 0.6 : 0.42, m ? 0.35 : 1, m ? 1.2 : 1, m ? 1.4 : 1, 1); } }
+      if (id === 'mire') { if (h(60) < 0.6) put(P.glow, 61, 0.7 + 0.7 * h(62)); if (h(63) < 0.55) put(P.fern, 64, 0.6 + 0.6 * h(65), 0, t()); }
+      if (id === 'cinder' && h(60) < 0.3) put(P.bas1, 61, 0.35 + 0.3 * h(62), 0, t());
+      if (id === 'frost' && h(60) < 0.2) put(P.spire, 61, 0.22 + 0.22 * h(62), 0, 1);
       if (open) continue;
-      if (h(5) < 0.2) put(P.islet, 20, 0.7 + 0.6 * h(21), 0, t());
-      if (wood > 0.55 && h(6) < 0.5) put(P['t' + Math.floor(h(22) * 3)], 24, 0.72 + 0.5 * h(25), (h(26) - 0.5) * 0.2, t(), 0.42);
-      if (ruin > 0.6) { if (h(7) < 0.35) put(P.pillar, 28, 0.85 + 0.5 * h(29), (h(30) - 0.5) * 0.28, 1, 0.5); if (h(8) < 0.11) put(P.arch, 32, 1 + 0.25 * h(33), (h(34) - 0.5) * 0.08, 1, 0); }
-      if (ruin < 0.4 && h(9) < 0.3) put(P.grave, 36, 0.8 + 0.4 * h(37), (h(38) - 0.5) * 0.15);
-      if (h(40) < 0.02) put(P.hand, 41, 1.1 + 0.5 * h(42), (h(43) - 0.5) * 0.25, 1, 0.75); if (h(44) < 0.045) put(P.boat, 45, 1.1);
+      if (P.islet && (id === 'lake' || id === 'court') && h(5) < 0.2) put(P.islet, 20, 0.7 + 0.6 * h(21), 0, t());
+      const pick = (k, n) => P[k + Math.floor(h(22) * n)];
+      if (id === 'lake') {
+        if (wood > 0.55 && h(6) < 0.5) put(pick('t', 3), 24, 0.72 + 0.5 * h(25), (h(26) - 0.5) * 0.2, t(), 0.42);
+        if (ruin > 0.6) { if (h(7) < 0.35) put(P.pillar, 28, 0.85 + 0.5 * h(29), (h(30) - 0.5) * 0.28, 1, 0.5); if (h(8) < 0.11) put(P.arch, 32, 1 + 0.25 * h(33), (h(34) - 0.5) * 0.08, 1, 0); }
+      } else if (id === 'court') {
+        if (wood > 0.42 && h(6) < 0.42) put(pick('sak', 3), 24, 0.8 + 0.4 * h(25), (h(26) - 0.5) * 0.12, t(), 0.4);
+        if (h(7) < 0.05) put(P.torii, 28, 0.95 + 0.3 * h(29), (h(30) - 0.5) * 0.08, 1, 0, (h(31) - 0.5) * 1.3); if (ruin > 0.5 && h(8) < 0.2) put(P.pagoda, 32, 0.8 + 0.4 * h(33), (h(34) - 0.5) * 0.1, 1, 0.65); if (h(9) < 0.03) put(P.bridge, 36, 1.05); if (h(40) < 0.09) put(P.kitsune, 41, 0.8 + 0.3 * h(42), 0, 1, 0.45, (h(43) - 0.5) * 1.8);
+      } else if (id === 'frost') {
+        if (wood > 0.45 && h(6) < 0.6) put(pick('pine', 3), 24, 0.75 + 0.55 * h(25), (h(26) - 0.5) * 0.1, t(), 0.36); if (h(7) < 0.09) put(P.spire, 28, 0.7 + 0.6 * h(29), 0, 1, 0.55); if (h(8) < 0.025) put(P.wreck, 32, 0.85 + 0.2 * h(33), 0, 1, 1.0);
+      } else if (id === 'cinder') {
+        if (ruin > 0.42 && h(7) < 0.38) put(pick('bas', 2), 28, 0.75 + 0.6 * h(29), 0, t(), 0.95); if (h(8) < 0.06) put(P.vent, 32, 0.8 + 0.5 * h(33), 0, 1, 0.9); if (h(9) < 0.035) put(P.ribs, 36, 0.95 + 0.3 * h(37), (h(38) - 0.5) * 0.2, 1, 0); if (wood > 0.62 && h(6) < 0.35) put(pick('t', 3), 24, 0.7 + 0.4 * h(25), (h(26) - 0.5) * 0.3, 0.45, 0.42);
+      } else {
+        if (wood > 0.38 && h(6) < 0.45) put(pick('cap', 3), 24, 0.75 + 0.65 * h(25), (h(26) - 0.5) * 0.14, t(), 0.36); if (h(8) < 0.045) put(P.root, 32, 0.95 + 0.35 * h(33), 0, 1, 0);
+      }
+      if (P.grave && (id === 'lake' || id === 'frost')) { if (ruin < 0.4 && h(9) < (id === 'lake' ? 0.3 : 0.12)) put(P.grave, 36, 0.8 + 0.4 * h(37), (h(38) - 0.5) * 0.15); if (h(40) < 0.02) put(P.hand, 41, 1.1 + 0.5 * h(42), (h(43) - 0.5) * 0.25, 1, 0.75); if (h(44) < 0.045) put(P.boat, 45, 1.1); }
     }
     for (const k in this.pr) this.pr[k].end();
   }

@@ -18,7 +18,7 @@ export const U = {
   uPlayer: v3(), uPlayerNdc: { value: new THREE.Vector2() }, uFade: { value: 0 },
   uLP: { value: Array.from({ length: NL }, () => new THREE.Vector4(0, 0, 0, 1)) },
   uLC: { value: Array.from({ length: NL }, () => new THREE.Vector3()) },
-  uShadow: { value: null }, uRip: { value: null }, uRipC: { value: new THREE.Vector2() },
+  uSurf: { value: 0 }, uDust: { value: new THREE.Vector4(0, 0, 0, 0) }, uShadow: { value: null }, uRip: { value: null }, uRipC: { value: new THREE.Vector2() },
 };
 export const RIP = 46; // world units covered by the ripple field
 export const SHR = 24; // lamp shadow map range
@@ -38,7 +38,7 @@ float fbm(vec2 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*vn(p);p=M2*p*2.03+7.
 
 export const COMMON = /* glsl */ `
 precision highp float;
-uniform float uTime,uMirror,uLampI,uLampR,uMoonR,uMoonI,uStars,uAurora,uFogD,uSun,uFade;
+uniform vec4 uDust;uniform float uSurf,uTime,uMirror,uLampI,uLampR,uMoonR,uMoonI,uStars,uAurora,uFogD,uSun,uFade;
 uniform vec2 uRes,uPlayerNdc,uRipC;
 uniform vec3 uLamp,uLampCol,uMoonDir,uMoonCol,uSkyTop,uSkyMid,uSkyHor,uAmbUp,uAmbDn,uFogCol,uDeep,uPlayer;
 uniform vec4 uLP[${NL}]; uniform vec3 uLC[${NL}];
