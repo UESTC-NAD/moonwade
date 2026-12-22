@@ -87,7 +87,7 @@ export function setPalette(t) {
 const fsGeo = new THREE.BufferGeometry(); fsGeo.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3)); fsGeo.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, 2, 0, 0, 2], 2));
 const fsCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
 const FSV = 'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}';
-class Pass { constructor(frag, uniforms) { this.m = new THREE.ShaderMaterial({ vertexShader: FSV, fragmentShader: frag, uniforms, depthTest: false, depthWrite: false }); this.u = uniforms; this.s = new THREE.Scene(); const q = new THREE.Mesh(fsGeo, this.m); q.frustumCulled = false; this.s.add(q); } run(r, t) { r.setRenderTarget(t); r.render(this.s, fsCam); } }
+export class Pass { constructor(frag, uniforms) { this.m = new THREE.ShaderMaterial({ vertexShader: FSV, fragmentShader: frag, uniforms, depthTest: false, depthWrite: false }); this.u = uniforms; this.s = new THREE.Scene(); const q = new THREE.Mesh(fsGeo, this.m); q.frustumCulled = false; this.s.add(q); } run(r, t) { r.setRenderTarget(t); r.render(this.s, fsCam); } }
 
 export class World {
   constructor(canvas) {

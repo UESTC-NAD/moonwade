@@ -14,7 +14,8 @@ Wade a moonlit lake with a single lantern and hold until dawn. A survivors-like 
 
 Weapons fire by themselves. Collect dewdrops to level up, touch dark stone lamps to light them for a reward, open the chests that large foes drop. A weapon at level 6 awakens if you also hold its matching charm.
 
-- 3 keepers, 8 weapons with 8 awakened forms, 8 charms
+- 8 animal keepers (fox, otter, bear, owl, hare, cat, mouse, ram), each starting with a different weapon and perk
+- 8 weapons with 8 awakened forms, 8 charms
 - 8 creatures, 2 of them bosses (5:00 and 8:50 into the night), 10 minutes from dusk to dawn
 
 ## Develop

@@ -85,8 +85,13 @@ export class Sculpt {
     const nx = Math.ceil((max[0] - min[0]) / h) + 1, ny = Math.ceil((max[1] - min[1]) / h) + 1, nz = Math.ceil((max[2] - min[2]) / h) + 1;
     const g = new Float32Array(nx * ny * nz), id = new Int32Array(nx * ny * nz).fill(-1);
     const at = (i, j, k) => i + nx * (j + ny * k);
-    for (let k = 0; k < nz; k++) for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++)
-      g[at(i, j, k)] = this.dist(min[0] + i * h, min[1] + j * h, min[2] + k * h);
+    // sample in blocks of 4 and skip blocks that are clearly far from the surface
+    const B = 4, far = B * h * 0.87 * 2.2;
+    for (let k = 0; k < nz; k += B) for (let j = 0; j < ny; j += B) for (let i = 0; i < nx; i += B) {
+      const m = this.dist(min[0] + (i + 1.5) * h, min[1] + (j + 1.5) * h, min[2] + (k + 1.5) * h), skip = Math.abs(m) > far;
+      for (let c = k; c < Math.min(k + B, nz); c++) for (let b = j; b < Math.min(j + B, ny); b++) for (let a = i; a < Math.min(i + B, nx); a++)
+        g[at(a, b, c)] = skip ? m : this.dist(min[0] + a * h, min[1] + b * h, min[2] + c * h);
+    }
     const base = this.pos.length / 3, out = new Float32Array(7), e = h * 0.35;
     let n = 0;
     for (let k = 0; k < nz - 1; k++) for (let j = 0; j < ny - 1; j++) for (let i = 0; i < nx - 1; i++) {

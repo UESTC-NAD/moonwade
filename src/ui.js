@@ -10,14 +10,14 @@ const moons = (lv, n, hot) => `<span class="moons" aria-label="Level ${lv} of ${
 export class UI {
   constructor(app) {
     this.app = app; this.k = 0; this.el = Object.fromEntries(['title', 'hud', 'xp', 'lv', 'clock', 'kills', 'wslots', 'cslots', 'boss', 'bossn', 'bossb', 'toast', 'stage', 'modal', 'keepers', 'best', 'stick', 'nub', 'hptext'].map((i) => [i, $('#' + i)]));
-    this.el.keepers.innerHTML = KEEPERS.map((k, i) => `<button class="keeper" data-i="${i}" style="--c:${WEAPONS[k.start].col}">${icon(k.start)}<span><b>${k.name}</b><em>${k.role}</em></span></button>`).join('');
+    this.el.keepers.innerHTML = KEEPERS.map((k, i) => `<button class="keeper" data-i="${i}" style="--c:${WEAPONS[k.start].col}" aria-label="${k.name} the ${k.kind}"><img src="${app.faces[k.id]}" alt="" draggable="false"></button>`).join('');
     this.el.keepers.addEventListener('click', (e) => { const b = e.target.closest('.keeper'); if (b) this.keeper(+b.dataset.i); });
     this.el.keepers.addEventListener('focusin', (e) => { const b = e.target.closest('.keeper'); if (b) this.keeper(+b.dataset.i); });
     $('#play').onclick = () => app.start(); $('#opt').onclick = () => this.pause(true); $('#pausebtn').onclick = () => app.pause();
-    this.best(); this.keeper(0, true);
+    this.best(); this.keeper(app.first, true);
   }
   best() { const b = this.app.best; this.el.best.textContent = b.t ? `Longest night ${mmss(b.t)}  ·  Most foes ${b.k.toLocaleString('en-US')}${b.w ? `  ·  Dawns ${b.w}` : ''}` : 'No night survived yet'; }
-  keeper(i, quiet) { this.k = i; const k = KEEPERS[i]; document.querySelectorAll('.keeper').forEach((b, j) => b.setAttribute('aria-pressed', j === i)); $('#kline').innerHTML = `${k.line} <span>Begins with ${WEAPONS[k.start].name}, ${k.perk}.</span>`; this.app.preview(k); if (!quiet) this.app.audio.play('ui'); }
+  keeper(i, quiet) { this.k = i; const k = KEEPERS[i]; document.querySelectorAll('.keeper').forEach((b, j) => b.setAttribute('aria-pressed', j === i)); $('#kline').style.setProperty('--c', WEAPONS[k.start].col); $('#kline').innerHTML = `<b>${k.name} the ${k.kind}</b><em>${k.role}</em><p>${k.line}</p><p class="st">${icon(k.start)}Begins with ${WEAPONS[k.start].name}, ${k.perk}</p>`; this.app.preview(k); if (!quiet) this.app.audio.play('ui'); }
   mode(m) { document.body.dataset.mode = m; if (m === 'title') { this.best(); this.close(); } }
   build(g) {
     const s = (id, o, lv, evo, n, c, name) => (id ? `<div class="slot${evo ? ' evo' : ''}" style="--c:${c}" title="${name}">${icon(id)}<small>${evo ? '★' : lv}</small></div>` : '<div class="slot empty"></div>');

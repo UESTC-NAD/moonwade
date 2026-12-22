@@ -16,12 +16,12 @@ class App {
       boss: (b) => this.ui.stage([0, b.d.boss, b.type === 'stag' ? 'It has worn your lamps as a crown' : 'The bright thing is not a lantern']), bossDown: (e) => this.ui.toast(`${e.d.boss} sinks`, 'elite'),
       end: (w) => this.end(w),
     });
-    this.g.solids = this.view.W.colliders; this.keys = new Set(); this.ui = new UI(this); this.ui.mode('title'); this.input(); addEventListener('resize', () => this.view.W.resize());
+    this.g.solids = this.view.W.colliders; this.keys = new Set(); this.faces = this.view.portraits(); this.first = Math.max(0, KEEPERS.findIndex((k) => k.id === store.k)); this.ui = new UI(this); this.ui.mode('title'); this.input(); addEventListener('resize', () => this.view.W.resize());
     document.fonts?.ready.then(() => { document.fonts.load('800 74px "Alegreya Sans"').then(() => this.view.N.paint()); });
     this.pt = performance.now(); this.ft = 16; this.slow = 0; if (!Q.has('manual')) requestAnimationFrame((t) => this.loop(t));
   }
-  save() { try { localStorage.setItem(KEY, JSON.stringify({ best: this.best, vol: this.audio.vol, shake: this.view.shakeOn, q: this.view.W.quality })); } catch { /* private mode */ } }
-  preview(k) { this.g.keeper = k; }
+  save() { try { localStorage.setItem(KEY, JSON.stringify({ best: this.best, vol: this.audio.vol, shake: this.view.shakeOn, q: this.view.W.quality, k: store.k })); } catch { /* private mode */ } }
+  preview(k) { if (this.g.keeper !== k) this.view.swap(); this.g.keeper = k; store.k = k.id; this.save(); }
   start() { this.audio.init(); this.audio.c.resume(); this.ui.close(); this.g.start(KEEPERS[this.ui.k]); this.view.setup(); this.view.cx = this.view.cz = 0; this.ui.mode('play'); this.ui.build(this.g); this.audio.play('lamp'); document.activeElement?.blur(); }
   title() { const k = KEEPERS[this.ui.k]; this.g.reset(k); this.view.setup(); this.view.cx = this.view.cz = 0; this.ui.mode('title'); }
   pause() { const g = this.g; if (g.state === 'play') { g.state = 'pause'; this.ui.pause(); } else if (g.state === 'pause') { this.ui.close(); g.state = 'play'; } }
@@ -32,7 +32,7 @@ class App {
       const s = this.g.state; if (mv.includes(e.code)) { K.add(e.code); if (s === 'play') e.preventDefault(); }
       if (e.repeat) return; if (e.code === 'Escape' || e.code === 'KeyP') { if (s === 'title') this.ui.close(); else this.pause(); }
       if (s === 'level') { const n = { Digit1: 0, Digit2: 1, Digit3: 2, Numpad1: 0, Numpad2: 1, Numpad3: 2 }[e.code]; if (n !== undefined) this.ui.pick(n); if (e.code === 'KeyR') document.querySelector('#rr')?.click(); const d = { ArrowLeft: -1, KeyA: -1, ArrowRight: 1, KeyD: 1 }[e.code]; if (d && this.ui.btns) { const i = this.ui.btns.indexOf(document.activeElement); this.ui.btns[(i + d + this.ui.btns.length) % this.ui.btns.length].focus(); } }
-      else if (s === 'title' && !document.querySelector('#modal.on')) { const d = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 }[e.code]; if (d) { this.ui.keeper((this.ui.k + d + 3) % 3); e.preventDefault(); } if ((e.code === 'Enter' || e.code === 'Space') && !document.activeElement?.closest?.('#opt')) { e.preventDefault(); this.start(); } }
+      else if (s === 'title' && !document.querySelector('#modal.on')) { const d = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 }[e.code]; if (d) { this.ui.keeper((this.ui.k + d + KEEPERS.length) % KEEPERS.length); e.preventDefault(); } if ((e.code === 'Enter' || e.code === 'Space') && !document.activeElement?.closest?.('#opt')) { e.preventDefault(); this.start(); } }
     });
     addEventListener('keyup', (e) => K.delete(e.code)); addEventListener('blur', () => { K.clear(); if (this.g.state === 'play' && !Q.has('manual') && !Q.has('bot')) this.pause(); });
     const c = document.querySelector('#gl'), st = this.ui.el.stick, nb = this.ui.el.nub; this.joy = null;

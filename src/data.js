@@ -2,9 +2,22 @@
 export const RUN = 600; // seconds until dawn
 
 export const KEEPERS = [
-  { id: 'wren', name: 'Wren', role: 'Lampkeeper', start: 'ember', line: 'Carries the last flame of the shore villages.', perk: '+10% damage', stat: { might: 0.1 }, look: { cloak: '#a8341f', trim: '#e0a84a', lining: '#e8c888' }, scarf: [0.95, 0.42, 0.1] },
-  { id: 'tamsin', name: 'Tamsin', role: 'Koi Singer', start: 'koi', line: 'The fish have followed since childhood.', perk: '+12% move speed', stat: { speed: 0.12 }, look: { cloak: '#1f5f6e', trim: '#f0e2c0', lining: '#9fe0d0' }, scarf: [0.9, 0.86, 0.7] },
-  { id: 'odo', name: 'Odo', role: 'Bell Diver', start: 'tide', line: 'Rang the drowned bell once. It answered.', perk: '+30 health', stat: { hp: 30 }, look: { cloak: '#4a3a7a', trim: '#c8b8f0', lining: '#e0d4ff' }, scarf: [0.55, 0.42, 0.95] },
+  { id: 'rusk', name: 'Rusk', kind: 'Fox', role: 'Lampkeeper', start: 'ember', line: 'Carries the last flame of the shore villages.', perk: '+10% damage', stat: { might: 0.1 }, scarf: [0.95, 0.42, 0.1],
+    look: { animal: 'fox', fur: '#c8521c', light: '#f4e6d2', dark: '#2a1512', inner: '#5a2a20', paw: '#2a1512', cloak: '#2f5a4a', trim: '#e0a84a', scarfHex: '#f08a2a', gem: '#ff9a3c' } },
+  { id: 'tamsin', name: 'Tamsin', kind: 'Otter', role: 'Koi Singer', start: 'koi', line: 'The fish have followed since childhood.', perk: '+12% move speed', stat: { speed: 0.12 }, scarf: [0.95, 0.4, 0.25],
+    look: { animal: 'otter', fur: '#6b4630', light: '#d8bd98', cloak: '#1f6f86', trim: '#f0e2c0', scarfHex: '#e8603a', gem: '#ff7a4a', pattern: 'wave' } },
+  { id: 'odo', name: 'Odo', kind: 'Bear', role: 'Bell Diver', start: 'tide', line: 'Rang the drowned bell once. It answered.', perk: '+30 health', stat: { hp: 30 }, scarf: [0.3, 0.7, 0.95],
+    look: { animal: 'bear', wide: 1.16, fur: '#5a3a26', light: '#b08a62', inner: '#8a5a44', cloak: '#4a3a7a', trim: '#c8b8f0', scarfHex: '#58b4e8', gem: '#5fd0ff', pattern: 'wave' } },
+  { id: 'maren', name: 'Maren', kind: 'Owl', role: 'Moon Reader', start: 'moon', line: 'Has counted every crater, and lost one.', perk: 'weapons ready 8% sooner', stat: { haste: 0.08 }, scarf: [0.75, 0.82, 1.0],
+    look: { animal: 'owl', fur: '#7a6048', light: '#eadfca', dark: '#3a2a20', cloak: '#26356e', trim: '#e8e4ff', scarfHex: '#b8c8f0', gem: '#cfe4ff', pattern: 'star' } },
+  { id: 'pim', name: 'Pim', kind: 'Hare', role: 'Lotus Gardener', start: 'lotus', line: 'Plants a flower wherever the ground forgets.', perk: '+0.5 health per second', stat: { regen: 0.5 }, scarf: [0.95, 0.45, 0.68],
+    look: { animal: 'hare', fur: '#d9cfc4', light: '#fbf5ec', inner: '#e09aa4', cloak: '#5f7f3e', trim: '#f4d8e4', scarfHex: '#f07aae', gem: '#ff7ab8' } },
+  { id: 'sable', name: 'Sable', kind: 'Cat', role: 'Wisp Whisperer', start: 'wisp', line: 'The marsh lights are not lost. They are being herded.', perk: '+35% pickup reach, +10% move speed', stat: { magnet: 0.35, speed: 0.1 }, scarf: [0.35, 0.95, 0.6],
+    look: { animal: 'cat', fur: '#2c2a38', light: '#eee8e2', inner: '#a86a78', cloak: '#8a2f4e', trim: '#f0c878', scarfHex: '#58d898', gem: '#8affc0', pattern: 'zig' } },
+  { id: 'bibi', name: 'Bibi', kind: 'Mouse', role: 'Paper Folder', start: 'crane', line: 'Folded a boat first. It leaked. Cranes do not leak.', perk: '+12% area', stat: { area: 0.12 }, scarf: [0.95, 0.3, 0.2],
+    look: { animal: 'mouse', fur: '#a39a98', light: '#f0e8e0', inner: '#e8a8a4', cloak: '#d8b878', trim: '#c83a2a', scarfHex: '#e04a32', gem: '#fff0d0', pattern: 'zig' } },
+  { id: 'bram', name: 'Bram', kind: 'Ram', role: 'Storm Shepherd', start: 'storm', line: 'Lost the flock to the lake. Kept the thunder.', perk: '+15 health, +5% damage', stat: { hp: 15, might: 0.05 }, scarf: [0.62, 0.45, 1.0],
+    look: { animal: 'ram', wide: 1.08, fur: '#3a3034', light: '#eee4d2', paw: '#2a2226', cloak: '#3d4a5e', trim: '#b8a0ff', scarfHex: '#8f6af0', gem: '#b8a0ff', pattern: 'stripe' } },
 ];
 
 // ups: [text, {stat: delta}] for levels 2..6
@@ -15,7 +28,7 @@ export const WEAPONS = {
   tide: { name: 'Tidecaller', desc: 'A ring of water rolls out and shoves foes back.', col: '#5fd0ff', charm: 'wide', base: { dmg: 14, cd: 3.4, n: 1, size: 5.2, push: 7 },
     ups: [['+7 damage', { dmg: 7 }], ['Wider ring', { size: 1.2 }], ['Faster tides', { cd: -0.7 }], ['+10 damage', { dmg: 10 }], ['Wider ring, faster tides', { size: 1.2, cd: -0.5 }]],
     evo: { name: 'Moontide', desc: 'Two rings per tide, and the ebb drags dewdrops home.', add: { n: 1, dmg: 14, size: 1.2 } } },
-  wisp: { name: "Will-o'-Wisps", desc: 'Marsh lights circle you and scorch what they touch.', col: '#8affc0', charm: 'sandals', base: { dmg: 9, n: 2, size: 2.5, spin: 2.6, hit: 0.5 },
+  wisp: { name: "Will-o'-Wisps", desc: 'Marsh lights circle you and scorch what they touch.', col: '#8affc0', charm: 'sandals', base: { dmg: 11, n: 2, size: 2.5, spin: 2.6, hit: 0.5 },
     ups: [['+1 wisp', { n: 1 }], ['+5 damage', { dmg: 5 }], ['+1 wisp, wider orbit', { n: 1, size: 0.35 }], ['Faster orbit', { spin: 0.7, dmg: 3 }], ['+1 wisp, +5 damage', { n: 1, dmg: 5 }]],
     evo: { name: 'Ghostlight Court', desc: 'A second court circles further out, the other way.', add: { dmg: 8, court: 1, hit: 0.35 } } },
   koi: { name: 'Spirit Koi', desc: 'Luminous koi hunt through the crowd around you.', col: '#ff7a4a', charm: 'heart', base: { dmg: 13, n: 1, size: 0.75, speed: 10.5 },
