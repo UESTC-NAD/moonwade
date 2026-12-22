@@ -1,0 +1,66 @@
+// All tuning lives here.
+export const RUN = 600; // seconds until dawn
+
+export const KEEPERS = [
+  { id: 'wren', name: 'Wren', role: 'Lampkeeper', start: 'ember', line: 'Carries the last flame of the shore villages.', perk: '+10% damage', stat: { might: 0.1 }, look: { cloak: '#a8341f', trim: '#e0a84a', lining: '#e8c888' }, scarf: [0.95, 0.42, 0.1] },
+  { id: 'tamsin', name: 'Tamsin', role: 'Koi Singer', start: 'koi', line: 'The fish have followed since childhood.', perk: '+12% move speed', stat: { speed: 0.12 }, look: { cloak: '#1f5f6e', trim: '#f0e2c0', lining: '#9fe0d0' }, scarf: [0.9, 0.86, 0.7] },
+  { id: 'odo', name: 'Odo', role: 'Bell Diver', start: 'tide', line: 'Rang the drowned bell once. It answered.', perk: '+30 health', stat: { hp: 30 }, look: { cloak: '#4a3a7a', trim: '#c8b8f0', lining: '#e0d4ff' }, scarf: [0.55, 0.42, 0.95] },
+];
+
+// ups: [text, {stat: delta}] for levels 2..6
+export const WEAPONS = {
+  ember: { name: 'Ember Sling', desc: 'Throws seeking embers at the nearest foe.', col: '#ff9a3c', charm: 'twin', base: { dmg: 11, cd: 0.95, n: 1, pierce: 0, boom: 0.9 },
+    ups: [['+1 ember', { n: 1 }], ['+5 damage, wider burst', { dmg: 5, boom: 0.25 }], ['+1 ember', { n: 1 }], ['Embers pass through 1 foe', { pierce: 1, dmg: 3 }], ['+1 ember, +6 damage', { n: 1, dmg: 6 }]],
+    evo: { name: 'Firebird', desc: 'Each throw releases a phoenix that burns a path.', add: { dmg: 16, pierce: 6, boom: 0.8, cd: -0.1 } } },
+  tide: { name: 'Tidecaller', desc: 'A ring of water rolls out and shoves foes back.', col: '#5fd0ff', charm: 'wide', base: { dmg: 14, cd: 3.4, n: 1, size: 5.2, push: 7 },
+    ups: [['+7 damage', { dmg: 7 }], ['Wider ring', { size: 1.2 }], ['Faster tides', { cd: -0.7 }], ['+10 damage', { dmg: 10 }], ['Wider ring, faster tides', { size: 1.2, cd: -0.5 }]],
+    evo: { name: 'Moontide', desc: 'Two rings per tide, and the ebb drags dewdrops home.', add: { n: 1, dmg: 14, size: 1.2 } } },
+  wisp: { name: "Will-o'-Wisps", desc: 'Marsh lights circle you and scorch what they touch.', col: '#8affc0', charm: 'sandals', base: { dmg: 9, n: 2, size: 2.5, spin: 2.6, hit: 0.5 },
+    ups: [['+1 wisp', { n: 1 }], ['+5 damage', { dmg: 5 }], ['+1 wisp, wider orbit', { n: 1, size: 0.35 }], ['Faster orbit', { spin: 0.7, dmg: 3 }], ['+1 wisp, +5 damage', { n: 1, dmg: 5 }]],
+    evo: { name: 'Ghostlight Court', desc: 'A second court circles further out, the other way.', add: { dmg: 8, court: 1, hit: 0.35 } } },
+  koi: { name: 'Spirit Koi', desc: 'Luminous koi hunt through the crowd around you.', col: '#ff7a4a', charm: 'heart', base: { dmg: 13, n: 1, size: 0.75, speed: 10.5 },
+    ups: [['+1 koi', { n: 1 }], ['+7 damage', { dmg: 7 }], ['Faster, larger koi', { speed: 2, size: 0.18 }], ['+1 koi', { n: 1 }], ['+12 damage', { dmg: 12 }]],
+    evo: { name: 'Dragon Gate', desc: 'The koi leap the falls and return as river dragons.', add: { dmg: 18, size: 0.55, speed: 2 } } },
+  moon: { name: 'Moonfall', desc: 'Shafts of moonlight strike foes from above.', col: '#cfe4ff', charm: 'glass', base: { dmg: 30, cd: 2.5, n: 1, size: 1.6 },
+    ups: [['+1 moonbeam', { n: 1 }], ['+14 damage', { dmg: 14 }], ['Wider beams', { size: 0.45 }], ['+1 moonbeam', { n: 1 }], ['+1 moonbeam, +16 damage', { n: 1, dmg: 16 }]],
+    evo: { name: 'Full Moon', desc: 'Beams linger on the water and burn anything inside.', add: { dmg: 22, linger: 1, n: 1 } } },
+  lotus: { name: 'Lotus Snare', desc: 'Lotuses bloom, slow foes, then burst into petals.', col: '#ff7ab8', charm: 'moss', base: { dmg: 7, burst: 30, cd: 4.2, n: 1, size: 2.1, dur: 3.2 },
+    ups: [['+1 lotus', { n: 1 }], ['+18 burst damage', { burst: 18, dmg: 2 }], ['Wider bloom', { size: 0.45 }], ['+1 lotus', { n: 1 }], ['+26 burst damage, blooms sooner', { burst: 26, cd: -0.8, dmg: 3 }]],
+    evo: { name: 'Thousand Petals', desc: 'Every burst seeds smaller lotuses around it.', add: { burst: 26, seeds: 3, dmg: 5 } } },
+  crane: { name: 'Paper Cranes', desc: 'Folded cranes fly out, wheel round and come home.', col: '#fff0d0', charm: 'lode', base: { dmg: 12, cd: 2.7, n: 2, size: 0.65, range: 8 },
+    ups: [['+1 crane', { n: 1 }], ['+6 damage', { dmg: 6 }], ['Longer flight', { range: 2.2, cd: -0.3 }], ['+2 cranes', { n: 2 }], ['+10 damage', { dmg: 10 }]],
+    evo: { name: 'Thousand Cranes', desc: 'An unbroken spiral of cranes pours from your sleeves.', add: { spiral: 1, dmg: 6 } } },
+  storm: { name: 'Storm Jar', desc: 'Lightning leaps from foe to foe across the water.', col: '#b8a0ff', charm: 'oil', base: { dmg: 20, cd: 2.2, n: 1, jumps: 3 },
+    ups: [['+2 jumps', { jumps: 2 }], ['+10 damage', { dmg: 10 }], ['+1 bolt', { n: 1 }], ['+2 jumps, faster', { jumps: 2, cd: -0.35 }], ['+16 damage', { dmg: 16 }]],
+    evo: { name: 'Thunderhead', desc: 'Every strike shocks the water around it.', add: { shock: 1.7, n: 1, dmg: 10 } } },
+};
+export const CHARMS = {
+  oil: { name: 'Whale Oil', desc: '+12% damage', stat: { might: 0.12 } }, wide: { name: 'Wide Wick', desc: '+10% area and lamplight', stat: { area: 0.1 } },
+  glass: { name: 'Hourglass', desc: 'Weapons ready 7% sooner', stat: { haste: 0.07 } }, twin: { name: 'Twin Flame', desc: '+1 projectile', stat: { amount: 1 }, max: 2 },
+  sandals: { name: 'Reed Sandals', desc: '+8% move speed', stat: { speed: 0.08 } }, heart: { name: 'Heartwood', desc: '+25 health, healed at once', stat: { hp: 25 } },
+  moss: { name: 'Healing Moss', desc: '+0.5 health per second', stat: { regen: 0.5 } }, lode: { name: 'Lodestone', desc: '+30% pickup reach', stat: { magnet: 0.3 } },
+};
+export const MAXW = 5, MAXC = 5, WL = 6, CL = 5;
+
+export const FOES = {
+  tad: { hp: 9, sp: 2.0, dmg: 6, xp: 1, r: 0.42, step: 9, tint: [1, 1, 1], col: [0.3, 0.9, 0.7] },
+  drowned: { hp: 22, sp: 1.55, dmg: 9, xp: 1, r: 0.45, step: 5.2, tint: [1, 1, 1], col: [0.4, 1, 0.85] },
+  moth: { hp: 10, sp: 4.3, dmg: 6, xp: 1, r: 0.45, y: 1.0, step: 13, tint: [1, 1, 1], col: [0.6, 0.8, 1.2], fly: 1 },
+  jelly: { hp: 38, sp: 1.25, dmg: 9, xp: 3, r: 0.5, y: 1.35, step: 2.6, tint: [1, 1, 1], col: [0.8, 0.55, 1.3], fly: 1, shoot: 1 },
+  crab: { hp: 120, sp: 1.05, dmg: 14, xp: 5, r: 0.95, step: 6.5, tint: [1, 1, 1], col: [1.1, 0.6, 0.3], heavy: 0.25, s: 0.86 },
+  heron: { hp: 72, sp: 1.9, dmg: 15, xp: 5, r: 0.55, step: 5, tint: [1, 1, 1], col: [1.2, 0.35, 0.25], dash: 1, heavy: 0.6 },
+  angler: { hp: 2100, sp: 1.7, dmg: 22, xp: 60, r: 1.5, step: 3.2, tint: [1, 1, 1], col: [0.4, 1.2, 1], boss: 'Old Lure', heavy: 0.03, s: 1.15 },
+  stag: { hp: 9000, sp: 1.8, dmg: 28, xp: 200, r: 1.5, step: 3.6, tint: [1, 1, 1], col: [1.3, 0.6, 0.2], boss: 'The Hollow Stag', heavy: 0.02, s: 1.35 },
+};
+// per minute: keep at least `min` alive, add one every `gap`
+export const WAVES = [
+  { f: ['tad'], min: 20, gap: 0.6 }, { f: ['tad', 'tad', 'drowned'], min: 40, gap: 0.42 }, { f: ['drowned', 'drowned', 'tad'], min: 58, gap: 0.34, swarm: 15 },
+  { f: ['drowned', 'tad', 'drowned', 'crab'], min: 70, gap: 0.32 }, { f: ['drowned', 'jelly', 'tad', 'drowned'], min: 95, gap: 0.26, swarm: 13 }, { f: ['drowned', 'jelly', 'heron', 'tad', 'tad'], min: 95, gap: 0.26 },
+  { f: ['heron', 'drowned', 'drowned', 'tad', 'jelly'], min: 150, gap: 0.17, swarm: 11 }, { f: ['crab', 'drowned', 'heron', 'drowned', 'tad'], min: 190, gap: 0.14, swarm: 12 },
+  { f: ['jelly', 'drowned', 'crab', 'heron', 'drowned', 'tad'], min: 240, gap: 0.11, swarm: 8 }, { f: ['drowned', 'heron', 'tad', 'jelly', 'crab', 'drowned'], min: 260, gap: 0.1, swarm: 8 },
+];
+export const ELITES = [75, 135, 195, 255, 345, 400, 450, 500, 545];
+export const BOSSES = [[300, 'angler'], [530, 'stag']];
+export const STAGES = [[0, 'Dusk', 'The lake wakes'], [120, 'Midnight', 'The deep looks up'], [360, 'The Red Hour', 'Do not follow the light'], [540, 'Last Dark', 'Hold until dawn']];
+export const hpScale = (t) => 1 + (t / 60) * 0.26 + (t / 60) ** 2 * 0.055;
+export const xpNeed = (l) => Math.round(l < 20 ? 4 + (l - 1) * 6 : 118 + (l - 20) * 17);
