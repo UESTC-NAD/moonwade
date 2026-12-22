@@ -4,7 +4,7 @@ Wade a moonlit lake with a single lantern and hold until dawn. A survivors-like 
 
 ![Moonwade](screenshot.jpg)
 
-**Play:** open `index.html` in Chrome, Edge or Safari. Everything (code, shaders, fonts) is inside that file, so no server or network is needed.
+**Play:** open `index.html` in desktop Chrome (the browser it was tested in). Everything (code, shaders, fonts) is inside that file, so no server or network is needed.
 
 | | |
 |---|---|
