@@ -5,7 +5,9 @@ Wade five drowned places with a single lantern and hold until dawn. A survivors-
 ![Moonwade](screenshot.jpg)
 ![The other maps](maps.jpg)
 
-**Play:** open `index.html` in desktop Chrome (the browser it was tested in). Everything (code, shaders, fonts) is inside that file, so no server or network is needed.
+**Play online:** https://uestc-nad.github.io/moonwade/
+
+**Play offline:** download `index.html` and open it in desktop Chrome (the browser it was tested in). Everything (code, shaders, fonts) is inside that file, so no server or network is needed.
 
 | | |
 |---|---|
